@@ -1,0 +1,29 @@
+<%- include('../partials/header') %>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Espace organisateur</h1>
+  <a class="btn btn-accent" href="/organisateur/competitions/nouvelle"><i class="bi bi-plus-lg"></i> Nouvelle compétition</a>
+</div>
+
+<% if (!competitions.length) { %>
+  <p class="text-muted">Vous n'avez encore créé aucune compétition.</p>
+<% } else { %>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Compétition</th><th>Dates</th><th>Mode</th><th>Statut</th><th class="text-end">Défis</th><th class="text-end">Inscrits</th><th></th></tr></thead>
+      <tbody>
+        <% competitions.forEach(function (c) { %>
+          <tr>
+            <td><strong><%= c.nom %></strong></td>
+            <td class="small"><%= formatDate(c.date_debut) %><br><%= formatDate(c.date_fin) %></td>
+            <td><%= libelle(c.mode) %></td>
+            <td><span class="badge bg-<%= c.statut === 'CLOTUREE' ? 'secondary' : 'success' %>"><%= c.statut === 'CLOTUREE' ? 'Clôturée' : 'Ouverte' %></span></td>
+            <td class="text-end"><%= c.nb_defis %></td>
+            <td class="text-end"><%= c.nb_inscrits %></td>
+            <td class="text-end"><a class="btn btn-sm btn-primary" href="/organisateur/competitions/<%= c.id %>">Gérer</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+<%- include('../partials/footer') %>

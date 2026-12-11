@@ -1,0 +1,7 @@
+<% if (typeof erreurs !== 'undefined' && erreurs && erreurs.length) { %>
+  <div class="alert alert-danger" role="alert">
+    <ul class="mb-0">
+      <% erreurs.forEach(function (e) { %><li><%= e %></li><% }) %>
+    </ul>
+  </div>
+<% } %>

@@ -1,0 +1,40 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3"><%= titre %></h1>
+<%- include('../partials/erreurs') %>
+<div class="card"><div class="card-body">
+  <form method="post" action="<%= competition.id ? '/organisateur/competitions/' + competition.id + '/modifier' : '/organisateur/competitions' %>">
+    <%- include('../partials/csrf') %>
+    <div class="mb-3">
+      <label class="form-label" for="nom">Nom</label>
+      <input class="form-control" id="nom" name="nom" value="<%= competition.nom || '' %>" required maxlength="150">
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="description">Description</label>
+      <textarea class="form-control" id="description" name="description" rows="3"><%= competition.description || '' %></textarea>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="regles">Règles</label>
+      <textarea class="form-control" id="regles" name="regles" rows="3"><%= competition.regles || '' %></textarea>
+    </div>
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <label class="form-label" for="date_debut">Début</label>
+        <input class="form-control" type="datetime-local" id="date_debut" name="date_debut" value="<%= versInputDate(competition.date_debut) %>" required>
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label" for="date_fin">Fin</label>
+        <input class="form-control" type="datetime-local" id="date_fin" name="date_fin" value="<%= versInputDate(competition.date_fin) %>" required>
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label" for="mode">Mode</label>
+        <select class="form-select" id="mode" name="mode">
+          <option value="INDIVIDUEL" <%= competition.mode === 'INDIVIDUEL' ? 'selected' : '' %>>Individuel</option>
+          <option value="EQUIPE" <%= competition.mode === 'EQUIPE' ? 'selected' : '' %>>Par équipes</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-primary" type="submit">Enregistrer</button>
+    <a class="btn btn-link" href="<%= competition.id ? '/organisateur/competitions/' + competition.id : '/organisateur' %>">Annuler</a>
+  </form>
+</div></div>
+<%- include('../partials/footer') %>

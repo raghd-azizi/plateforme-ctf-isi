@@ -1,0 +1,91 @@
+<%- include('../partials/header') %>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Tableau de bord</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary" href="/admin/utilisateurs"><i class="bi bi-people"></i> Utilisateurs</a>
+    <a class="btn btn-outline-primary" href="/admin/parametres"><i class="bi bi-gear"></i> Paramètres</a>
+  </div>
+</div>
+
+<!-- Compteurs -->
+<div class="row g-3 mb-4">
+  <% [['participants', 'Participants', 'bi-person'], ['equipes', 'Équipes', 'bi-people'], ['competitions', 'Compétitions', 'bi-calendar-event'],
+      ['defis', 'Défis', 'bi-flag'], ['soumissions', 'Soumissions', 'bi-send'], ['resolutions', 'Résolutions', 'bi-check2-circle']].forEach(function (c) { %>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="card text-center h-100"><div class="card-body">
+        <i class="bi <%= c[2] %> fs-3 text-accent"></i>
+        <div class="fs-3 fw-bold"><%= compteurs[c[0]] %></div>
+        <div class="small text-muted"><%= c[1] %></div>
+      </div></div>
+    </div>
+  <% }) %>
+</div>
+
+<!-- Graphiques (Chart.js) -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6">Soumissions des 14 derniers jours</h2>
+      <canvas id="graphiqueJours" height="140" data-graphique="jours"
+        data-labels="<%= JSON.stringify(graphiques.parJour.labels) %>"
+        data-total="<%= JSON.stringify(graphiques.parJour.total) %>"
+        data-correctes="<%= JSON.stringify(graphiques.parJour.correctes) %>"></canvas>
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6">Répartition par catégorie</h2>
+      <canvas id="graphiqueCategories" height="140" data-graphique="categories"
+        data-labels="<%= JSON.stringify(graphiques.categories.labels) %>"
+        data-defis="<%= JSON.stringify(graphiques.categories.defis) %>"
+        data-resolutions="<%= JSON.stringify(graphiques.categories.resolutions) %>"></canvas>
+    </div></div>
+  </div>
+</div>
+
+<!-- Défis les plus / moins résolus -->
+<div class="row g-4 mb-4">
+  <% [['Défis les plus résolus', plusResolus], ['Défis les moins résolus', moinsResolus]].forEach(function (bloc) { %>
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header"><%= bloc[0] %></div>
+        <ul class="list-group list-group-flush">
+          <% if (!bloc[1].length) { %><li class="list-group-item small text-muted">Aucun défi.</li><% } %>
+          <% bloc[1].forEach(function (d) { %>
+            <li class="list-group-item d-flex justify-content-between">
+              <span><%= d.titre %> <span class="small text-muted">— <%= d.competition %></span></span>
+              <span class="badge bg-primary align-self-center"><%= d.nb_resolutions %></span>
+            </li>
+          <% }) %>
+        </ul>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<!-- BF-24 : exports -->
+<div class="card">
+  <div class="card-header"><i class="bi bi-filetype-csv"></i> Exports CSV</div>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Compétition</th><th>État</th><th>Inscrits</th><th class="text-end">Exporter</th></tr></thead>
+      <tbody>
+        <% competitions.forEach(function (c) { %>
+          <tr>
+            <td><a href="/organisateur/competitions/<%= c.id %>"><%= c.nom %></a></td>
+            <td><span class="badge bg-<%= couleur(c.etat) %>"><%= libelle(c.etat) %></span></td>
+            <td><%= c.nb_inscrits %></td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-success" href="/admin/competitions/<%= c.id %>/export/classement">Classement</a>
+              <a class="btn btn-sm btn-outline-success" href="/admin/competitions/<%= c.id %>/export/soumissions">Soumissions</a>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+<script src="/js/graphiques.js"></script>
+<%- include('../partials/footer') %>

@@ -1,0 +1,27 @@
+<% if (!competitions.length) { %>
+  <p class="text-muted">Aucune compétition pour le moment.</p>
+<% } else { %>
+  <div class="row g-3">
+    <% competitions.forEach(function (c) { %>
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <h3 class="h6 card-title mb-0"><%= c.nom %></h3>
+              <span class="badge bg-<%= couleur(c.etat) %>"><%= libelle(c.etat) %></span>
+            </div>
+            <p class="small text-muted mb-2">
+              <i class="bi bi-calendar-event"></i> <%= formatDate(c.date_debut) %> → <%= formatDate(c.date_fin) %><br>
+              <i class="bi bi-people"></i> <%= libelle(c.mode) %> · <%= c.nb_inscrits %> inscrit(s)
+            </p>
+            <p class="small flex-grow-1"><%= (c.description || '').slice(0, 140) %></p>
+            <div class="d-flex gap-2">
+              <a class="btn btn-sm btn-primary" href="/competitions/<%= c.id %>">Voir</a>
+              <a class="btn btn-sm btn-outline-secondary" href="/competitions/<%= c.id %>/classement">Classement</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+<% } %>

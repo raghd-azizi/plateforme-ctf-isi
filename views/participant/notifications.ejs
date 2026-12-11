@@ -1,0 +1,18 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3">Notifications</h1>
+<% var icones = { NOUVEAU_DEFI: 'bi-flag', ANNONCE: 'bi-megaphone', PREMIER_SANG: 'bi-droplet-fill text-danger', FIN_COMPETITION: 'bi-trophy', MODERATION: 'bi-shield-exclamation' }; %>
+<% if (!notifications.length) { %>
+  <p class="text-muted">Aucune notification.</p>
+<% } else { %>
+  <div class="list-group">
+    <% notifications.forEach(function (n) { %>
+      <a class="list-group-item list-group-item-action <%= n.lue ? '' : 'list-group-item-warning' %>" href="<%= n.lien || '#' %>">
+        <div class="d-flex justify-content-between">
+          <span><i class="bi <%= icones[n.type] || 'bi-bell' %>"></i> <%= n.message %></span>
+          <small class="text-muted text-nowrap ms-2"><%= formatDate(n.date) %></small>
+        </div>
+      </a>
+    <% }) %>
+  </div>
+<% } %>
+<%- include('../partials/footer') %>

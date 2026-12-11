@@ -1,0 +1,24 @@
+<% if (!lignes.length) { %>
+  <p class="text-muted">Aucun point marqué pour le moment.</p>
+<% } else { %>
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead><tr>
+        <th>Rang</th><th>Nom</th><% if (avecEquipe) { %><th>Équipe</th><% } %>
+        <th class="text-end">Points</th><th class="text-end">Défis résolus</th><th>Dernière résolution</th>
+      </tr></thead>
+      <tbody>
+        <% lignes.forEach(function (l) { %>
+          <tr class="<%= l.rang <= 3 ? 'podium-' + l.rang : '' %>">
+            <td class="fw-bold"><%= l.rang <= 3 ? ['🥇', '🥈', '🥉'][l.rang - 1] : l.rang %></td>
+            <td><%= l.nom %></td>
+            <% if (avecEquipe) { %><td><%= l.equipe || '—' %></td><% } %>
+            <td class="text-end fw-bold"><%= l.points %></td>
+            <td class="text-end"><%= l.nb_resolus %></td>
+            <td class="small text-muted"><%= formatDate(l.derniere_resolution) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>

@@ -1,0 +1,63 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3">Ma progression</h1>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-4"><div class="card text-center"><div class="card-body">
+    <div class="display-6 fw-bold text-accent"><%= progression.total %></div><div class="text-muted">points gagnés</div>
+  </div></div></div>
+  <div class="col-sm-4"><div class="card text-center"><div class="card-body">
+    <div class="display-6 fw-bold"><%= progression.resolus.length %></div><div class="text-muted">défis résolus</div>
+  </div></div></div>
+  <div class="col-sm-4"><div class="card text-center"><div class="card-body">
+    <div class="display-6 fw-bold"><%= soumissions.length %></div><div class="text-muted">soumissions</div>
+  </div></div></div>
+</div>
+
+<% var cats = Object.keys(progression.parCategorie); %>
+<% if (cats.length) { %>
+  <h2 class="h5">Catégories maîtrisées</h2>
+  <p>
+    <% cats.forEach(function (c) { %>
+      <span class="badge bg-primary fs-6 me-1 mb-1"><%= c %> : <%= progression.parCategorie[c] %></span>
+    <% }) %>
+  </p>
+<% } %>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <h2 class="h5">Défis résolus</h2>
+    <% if (!progression.resolus.length) { %><p class="text-muted">Aucun défi résolu pour l'instant.</p><% } else { %>
+      <table class="table table-sm">
+        <thead><tr><th>Défi</th><th>Compétition</th><th class="text-end">Points</th><th>Date</th></tr></thead>
+        <tbody>
+          <% progression.resolus.forEach(function (r) { %>
+            <tr>
+              <td><%= r.defi %> <% if (r.premier_sang) { %><span class="badge bg-danger" title="Premier sang">🩸</span><% } %></td>
+              <td class="small"><%= r.competition %></td>
+              <td class="text-end"><%= r.points_obtenus %></td>
+              <td class="small text-muted"><%= formatDate(r.date_heure) %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+  <div class="col-lg-6">
+    <h2 class="h5">Historique des soumissions</h2>
+    <% if (!soumissions.length) { %><p class="text-muted">Aucune soumission.</p><% } else { %>
+      <table class="table table-sm">
+        <thead><tr><th>Date</th><th>Défi</th><th>Résultat</th></tr></thead>
+        <tbody>
+          <% soumissions.forEach(function (s) { %>
+            <tr>
+              <td class="small text-muted"><%= formatDate(s.date_heure) %></td>
+              <td><a href="/defis/<%= s.defi_id %>"><%= s.defi %></a></td>
+              <td><% if (s.correcte) { %><span class="badge bg-success">Correct</span><% } else { %><span class="badge bg-danger">Incorrect</span><% } %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

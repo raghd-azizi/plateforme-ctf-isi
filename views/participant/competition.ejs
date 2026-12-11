@@ -1,0 +1,152 @@
+<%- include('../partials/header') %>
+<nav aria-label="fil d'Ariane"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="/competitions">Compétitions</a></li>
+  <li class="breadcrumb-item active"><%= competition.nom %></li>
+</ol></nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1"><%= competition.nom %></h1>
+    <span class="badge bg-<%= couleur(competition.etat) %>"><%= libelle(competition.etat) %></span>
+    <span class="badge bg-dark"><%= libelle(competition.mode) %></span>
+    <span class="small text-muted ms-2"><%= formatDate(competition.date_debut) %> → <%= formatDate(competition.date_fin) %></span>
+  </div>
+  <a class="btn btn-outline-primary" href="/competitions/<%= competition.id %>/classement"><i class="bi bi-trophy"></i> Classement</a>
+</div>
+
+<div class="row g-4">
+  <!-- Colonne principale : défis -->
+  <div class="col-lg-8">
+    <% if (competition.description) { %><p><%= competition.description %></p><% } %>
+    <% if (competition.regles) { %>
+      <div class="alert alert-secondary small"><strong>Règles :</strong> <%= competition.regles %></div>
+    <% } %>
+
+    <% if (!utilisateur) { %>
+      <div class="alert alert-info"><a href="/connexion">Connectez-vous</a> ou <a href="/inscription">créez un compte</a> pour participer.</div>
+
+    <% } else if (competition.mode === 'EQUIPE' && !contexte.equipe) { %>
+      <div class="alert alert-warning">
+        Cette compétition se joue <strong>par équipes</strong>. Créez une équipe ou rejoignez-en une avec un code d'invitation.
+        <a class="btn btn-sm btn-primary ms-2" href="/equipes?competition=<%= competition.id %>">Gérer mon équipe</a>
+      </div>
+
+    <% } else if (!contexte.inscription) { %>
+      <% if (competition.etat === 'TERMINEE') { %>
+        <div class="alert alert-secondary">Cette compétition est terminée.</div>
+      <% } else if (competition.mode === 'EQUIPE' && contexte.equipe.capitaine_id !== utilisateur.id) { %>
+        <div class="alert alert-info">Votre équipe n'est pas encore inscrite : seul le capitaine peut l'inscrire.</div>
+      <% } else { %>
+        <form method="post" action="/competitions/<%= competition.id %>/inscription" class="card card-body">
+          <%- include('../partials/csrf') %>
+          <p class="mb-2">Vous n'êtes pas encore inscrit<%= competition.mode === 'EQUIPE' ? ' (équipe « ' + contexte.equipe.nom + ' »)' : '' %>.</p>
+          <button class="btn btn-accent align-self-start" type="submit">S'inscrire à la compétition</button>
+        </form>
+      <% } %>
+
+    <% } else if (contexte.inscription.statut === 'DISQUALIFIEE' || contexte.inscription.statut === 'SUSPENDUE') { %>
+      <div class="alert alert-danger">
+        Participation <strong><%= libelle(contexte.inscription.statut).toLowerCase() %></strong>
+        <% if (contexte.inscription.motif) { %> — motif : <%= contexte.inscription.motif %><% } %>.
+      </div>
+
+    <% } else if (competition.etat === 'A_VENIR') { %>
+      <div class="alert alert-info">Vous êtes inscrit. Les défis seront visibles à partir du <%= formatDate(competition.date_debut) %>.</div>
+
+    <% } else { %>
+      <!-- BF-07 : liste des défis avec filtres -->
+      <form class="row g-2 align-items-end mb-3" method="get">
+        <div class="col-sm-3">
+          <label class="form-label small mb-0" for="categorie">Catégorie</label>
+          <select class="form-select form-select-sm" id="categorie" name="categorie">
+            <option value="">Toutes</option>
+            <% categories.forEach(function (c) { %>
+              <option value="<%= c.id %>" <%= filtres.categorie === c.id ? 'selected' : '' %>><%= c.libelle %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-sm-3">
+          <label class="form-label small mb-0" for="difficulte">Difficulté</label>
+          <select class="form-select form-select-sm" id="difficulte" name="difficulte">
+            <option value="">Toutes</option>
+            <% ['FACILE', 'MOYEN', 'DIFFICILE'].forEach(function (d) { %>
+              <option value="<%= d %>" <%= filtres.difficulte === d ? 'selected' : '' %>><%= libelle(d) %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-sm-2">
+          <label class="form-label small mb-0" for="etat">État</label>
+          <select class="form-select form-select-sm" id="etat" name="etat">
+            <option value="">Tous</option>
+            <option value="non_resolu" <%= filtres.etat === 'non_resolu' ? 'selected' : '' %>>Non résolus</option>
+            <option value="resolu" <%= filtres.etat === 'resolu' ? 'selected' : '' %>>Résolus</option>
+          </select>
+        </div>
+        <div class="col-sm-2">
+          <label class="form-label small mb-0" for="tri">Trier par</label>
+          <select class="form-select form-select-sm" id="tri" name="tri">
+            <option value="points" <%= filtres.tri === 'points' ? 'selected' : '' %>>Points</option>
+            <option value="categorie" <%= filtres.tri === 'categorie' ? 'selected' : '' %>>Catégorie</option>
+          </select>
+        </div>
+        <div class="col-sm-2"><button class="btn btn-sm btn-secondary w-100" type="submit">Filtrer</button></div>
+      </form>
+
+      <% if (!defis.length) { %>
+        <p class="text-muted">Aucun défi ne correspond à ces critères.</p>
+      <% } %>
+      <div class="row g-3">
+        <% defis.forEach(function (d) { %>
+          <div class="col-sm-6 col-xl-4">
+            <a class="card h-100 text-decoration-none defi-carte <%= d.resolu ? 'resolu' : '' %>" href="/defis/<%= d.id %>">
+              <div class="card-body">
+                <div class="d-flex justify-content-between">
+                  <span class="badge bg-secondary"><%= d.categorie %></span>
+                  <% if (d.resolu) { %><i class="bi bi-check-circle-fill text-success" title="Résolu"></i><% } %>
+                </div>
+                <h3 class="h6 mt-2 mb-1 text-body"><%= d.titre %></h3>
+                <div class="fs-4 fw-bold text-accent"><%= d.points %> pts</div>
+                <div class="small text-muted">
+                  <span class="badge bg-<%= couleur(d.difficulte) %>"><%= libelle(d.difficulte) %></span>
+                  · <%= d.nb_resolutions %> résolution(s)
+                </div>
+              </div>
+            </a>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Colonne latérale : équipe et annonces -->
+  <div class="col-lg-4">
+    <% if (contexte && contexte.equipe) { %>
+      <div class="card mb-3">
+        <div class="card-header"><i class="bi bi-people-fill"></i> Mon équipe : <strong><%= contexte.equipe.nom %></strong></div>
+        <div class="card-body small">
+          <p class="mb-2">Code d'invitation : <code class="fs-6"><%= contexte.equipe.code_invitation %></code></p>
+          <ul class="mb-0">
+            <% membres.forEach(function (m) { %>
+              <li><%= m.prenom %> <%= m.nom %><%= m.id === contexte.equipe.capitaine_id ? ' (capitaine)' : '' %></li>
+            <% }) %>
+          </ul>
+        </div>
+      </div>
+    <% } %>
+
+    <div class="card">
+      <div class="card-header"><i class="bi bi-megaphone"></i> Annonces</div>
+      <ul class="list-group list-group-flush">
+        <% if (!annonces.length) { %><li class="list-group-item small text-muted">Aucune annonce.</li><% } %>
+        <% annonces.forEach(function (a) { %>
+          <li class="list-group-item">
+            <div class="fw-semibold"><%= a.titre %></div>
+            <div class="small pre-line"><%= a.message %></div>
+            <div class="small text-muted"><%= formatDate(a.date_publication) %> — <%= a.auteur %></div>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

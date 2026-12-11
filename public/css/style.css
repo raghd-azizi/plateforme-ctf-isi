@@ -1,0 +1,36 @@
+/* Plateforme CTF — styles complémentaires à Bootstrap 5 */
+:root {
+  --ctf-sombre: #0f1b2d;
+  --ctf-accent: #19c37d;
+  --ctf-accent-fonce: #12965f;
+}
+
+.bg-ctf { background-color: var(--ctf-sombre); }
+.text-accent { color: var(--ctf-accent) !important; }
+
+.btn-accent {
+  background-color: var(--ctf-accent);
+  border-color: var(--ctf-accent);
+  color: #06130c;
+  font-weight: 600;
+}
+.btn-accent:hover, .btn-accent:focus { background-color: var(--ctf-accent-fonce); border-color: var(--ctf-accent-fonce); color: #fff; }
+
+.hero {
+  background: linear-gradient(135deg, var(--ctf-sombre) 0%, #1d3557 100%);
+}
+
+.pre-line { white-space: pre-line; }
+.enonce { font-size: 1.05rem; }
+
+/* Cartes de défis */
+.defi-carte { transition: transform .1s ease, box-shadow .1s ease; border-left: 4px solid #ced4da; }
+.defi-carte:hover { transform: translateY(-2px); box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .1); }
+.defi-carte.resolu { border-left-color: var(--ctf-accent); background-color: #f1fbf6; }
+
+/* Podium du classement */
+.podium-1 td { background-color: #fff6d5 !important; }
+.podium-2 td { background-color: #f1f3f5 !important; }
+.podium-3 td { background-color: #fbeee6 !important; }
+
+.navbar .badge { font-size: .65rem; position: relative; top: -8px; }

@@ -1,0 +1,193 @@
+<%- include('../partials/header') %>
+<nav aria-label="fil d'Ariane"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="/organisateur">Organisateur</a></li>
+  <li class="breadcrumb-item active"><%= competition.nom %></li>
+</ol></nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1"><%= competition.nom %></h1>
+    <span class="badge bg-<%= couleur(competition.etat) %>"><%= libelle(competition.etat) %></span>
+    <span class="badge bg-dark"><%= libelle(competition.mode) %></span>
+    <span class="small text-muted ms-2"><%= formatDate(competition.date_debut) %> → <%= formatDate(competition.date_fin) %></span>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-sm btn-outline-secondary" href="/competitions/<%= competition.id %>">Vue participant</a>
+    <a class="btn btn-sm btn-outline-primary" href="/organisateur/competitions/<%= competition.id %>/modifier"><i class="bi bi-pencil"></i> Modifier</a>
+    <% if (competition.statut === 'OUVERTE') { %>
+      <form method="post" action="/organisateur/competitions/<%= competition.id %>/cloturer" data-confirm="Clôturer la compétition ? Les soumissions seront fermées et les participants notifiés.">
+        <%- include('../partials/csrf') %><button class="btn btn-sm btn-warning" type="submit"><i class="bi bi-lock"></i> Clôturer</button>
+      </form>
+    <% } else { %>
+      <form method="post" action="/organisateur/competitions/<%= competition.id %>/rouvrir">
+        <%- include('../partials/csrf') %><button class="btn btn-sm btn-success" type="submit"><i class="bi bi-unlock"></i> Rouvrir</button>
+      </form>
+    <% } %>
+    <form method="post" action="/organisateur/competitions/<%= competition.id %>/supprimer" data-confirm="Supprimer définitivement la compétition, ses défis, inscriptions et soumissions ?">
+      <%- include('../partials/csrf') %><button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button>
+    </form>
+  </div>
+</div>
+
+<!-- BF-15 / BF-18 : défis et statistiques -->
+<div class="card mb-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-flag"></i> Défis (<%= defis.length %>)</span>
+    <a class="btn btn-sm btn-accent" href="/organisateur/competitions/<%= competition.id %>/defis/nouveau"><i class="bi bi-plus-lg"></i> Nouveau défi</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr>
+        <th>Défi</th><th>Catégorie</th><th class="text-end">Points</th><th>État</th>
+        <th class="text-end">Soumissions</th><th class="text-end">Taux de réussite</th><th class="text-end">Résolutions</th><th>Premier sang</th><th></th>
+      </tr></thead>
+      <tbody>
+        <% if (!defis.length) { %><tr><td colspan="9" class="text-muted small p-3">Aucun défi. Commencez par en créer un.</td></tr><% } %>
+        <% defis.forEach(function (d) { %>
+          <tr class="<%= d.actif ? '' : 'table-secondary' %>">
+            <td><strong><%= d.titre %></strong> <span class="badge bg-<%= couleur(d.difficulte) %>"><%= libelle(d.difficulte) %></span></td>
+            <td class="small"><%= d.categorie %></td>
+            <td class="text-end"><%= d.points %></td>
+            <td class="small">
+              <% if (!d.actif) { %><span class="badge bg-secondary">Désactivé</span>
+              <% } else if (!d.publie) { %><span class="badge bg-light text-dark">Brouillon</span>
+              <% } else if (d.date_publication && new Date(d.date_publication) > new Date()) { %><span class="badge bg-info">Programmé <%= formatDate(d.date_publication) %></span>
+              <% } else { %><span class="badge bg-success">Publié</span><% } %>
+            </td>
+            <td class="text-end"><%= d.nb_soumissions %></td>
+            <td class="text-end"><%= d.nb_soumissions ? Math.round(100 * d.nb_correctes / d.nb_soumissions) + ' %' : '—' %></td>
+            <td class="text-end"><%= d.nb_resolutions %></td>
+            <td class="small"><%= d.premier_sang || '—' %></td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-primary" href="/organisateur/defis/<%= d.id %>/modifier" title="Modifier"><i class="bi bi-pencil"></i></a>
+              <form class="d-inline" method="post" action="/organisateur/defis/<%= d.id %>/basculer">
+                <%- include('../partials/csrf') %>
+                <button class="btn btn-sm btn-outline-secondary" type="submit" title="<%= d.actif ? 'Désactiver' : 'Réactiver' %>"><i class="bi <%= d.actif ? 'bi-eye-slash' : 'bi-eye' %>"></i></button>
+              </form>
+              <form class="d-inline" method="post" action="/organisateur/defis/<%= d.id %>/supprimer" data-confirm="Supprimer ce défi et toutes ses soumissions ?">
+                <%- include('../partials/csrf') %>
+                <button class="btn btn-sm btn-outline-danger" type="submit" title="Supprimer"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- BF-19 : inscriptions et modération -->
+  <div class="col-lg-7" id="inscriptions">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-people"></i> Inscriptions (<%= inscriptions.length %>)</div>
+      <ul class="list-group list-group-flush">
+        <% if (!inscriptions.length) { %><li class="list-group-item small text-muted">Aucune inscription.</li><% } %>
+        <% inscriptions.forEach(function (i) { %>
+          <li class="list-group-item">
+            <div class="d-flex justify-content-between">
+              <div>
+                <strong><%= i.concurrent %></strong>
+                <% if (i.equipe_id) { %>
+                  <span class="small text-muted">(<%= i.membres.map(function (m) { return m.prenom + ' ' + m.nom; }).join(', ') %>)</span>
+                <% } else { %>
+                  <span class="small text-muted"><%= i.email %></span>
+                <% } %>
+              </div>
+              <span class="badge bg-<%= couleur(i.statut) %> align-self-start"><%= libelle(i.statut) %></span>
+            </div>
+            <% if (i.motif) { %><div class="small text-muted">Motif : <%= i.motif %></div><% } %>
+            <form class="row g-1 mt-1" method="post" action="/organisateur/inscriptions/<%= i.id %>/statut">
+              <%- include('../partials/csrf') %>
+              <div class="col-4">
+                <select class="form-select form-select-sm" name="statut" aria-label="Nouveau statut">
+                  <option value="VALIDEE">Valider</option>
+                  <option value="SUSPENDUE">Suspendre</option>
+                  <option value="DISQUALIFIEE">Disqualifier</option>
+                </select>
+              </div>
+              <div class="col-6"><input class="form-control form-control-sm" name="motif" placeholder="Motif (obligatoire sauf validation)" maxlength="255" aria-label="Motif"></div>
+              <div class="col-2 d-grid"><button class="btn btn-sm btn-outline-primary" type="submit">OK</button></div>
+            </form>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <!-- Classement (aperçu) -->
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between">
+        <span><i class="bi bi-trophy"></i> Top 10</span>
+        <span>
+          <a class="small" href="/competitions/<%= competition.id %>/classement">Classement complet</a>
+          <% if (utilisateur.role === 'ADMINISTRATEUR') { %>
+            · <a class="small" href="/admin/competitions/<%= competition.id %>/export/classement">CSV</a>
+          <% } %>
+        </span>
+      </div>
+      <ol class="list-group list-group-flush list-group-numbered">
+        <% if (!classement.length) { %><li class="list-group-item small text-muted">Aucun point marqué.</li><% } %>
+        <% classement.forEach(function (l) { %>
+          <li class="list-group-item d-flex justify-content-between"><span class="ms-2 me-auto"><%= l.nom %></span><strong><%= l.points %></strong></li>
+        <% }) %>
+      </ol>
+    </div>
+
+    <!-- BF-20 : annonces -->
+    <div class="card" id="annonces">
+      <div class="card-header"><i class="bi bi-megaphone"></i> Annonces</div>
+      <div class="card-body border-bottom">
+        <form method="post" action="/organisateur/competitions/<%= competition.id %>/annonces">
+          <%- include('../partials/csrf') %>
+          <input class="form-control form-control-sm mb-2" name="titre" placeholder="Titre" required maxlength="150" aria-label="Titre de l'annonce">
+          <textarea class="form-control form-control-sm mb-2" name="message" rows="3" placeholder="Message aux participants" required aria-label="Message"></textarea>
+          <button class="btn btn-sm btn-primary" type="submit">Publier et notifier</button>
+        </form>
+      </div>
+      <ul class="list-group list-group-flush">
+        <% annonces.forEach(function (a) { %>
+          <li class="list-group-item d-flex justify-content-between gap-2">
+            <div><strong><%= a.titre %></strong><div class="small pre-line"><%= a.message %></div>
+              <div class="small text-muted"><%= formatDate(a.date_publication) %></div></div>
+            <form method="post" action="/organisateur/annonces/<%= a.id %>/supprimer" data-confirm="Supprimer cette annonce ?">
+              <%- include('../partials/csrf') %>
+              <button class="btn btn-sm btn-outline-danger" type="submit" title="Supprimer"><i class="bi bi-trash"></i></button>
+            </form>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- BF-18 : soumissions en temps réel -->
+<div class="card mt-4">
+  <div class="card-header d-flex justify-content-between">
+    <span><i class="bi bi-activity"></i> Dernières soumissions</span>
+    <% if (utilisateur.role === 'ADMINISTRATEUR') { %>
+      <a class="small" href="/admin/competitions/<%= competition.id %>/export/soumissions">Exporter en CSV</a>
+    <% } %>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm mb-0">
+      <thead><tr><th>Date</th><th>Participant</th><th>Équipe</th><th>Défi</th><th>Résultat</th><th>IP</th></tr></thead>
+      <tbody>
+        <% if (!soumissions.length) { %><tr><td colspan="6" class="small text-muted p-3">Aucune soumission.</td></tr><% } %>
+        <% soumissions.forEach(function (s) { %>
+          <tr>
+            <td class="small"><%= formatDate(s.date_heure) %></td>
+            <td><%= s.participant %></td>
+            <td><%= s.equipe || '—' %></td>
+            <td><%= s.defi %></td>
+            <td><% if (s.correcte) { %><span class="badge bg-success">Correct</span><% } else { %><span class="badge bg-danger">Incorrect</span><% } %></td>
+            <td class="small font-monospace"><%= s.adresse_ip %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="small text-muted mt-2" data-actualiser="60">Page actualisée automatiquement toutes les 60 secondes.</p>
+<%- include('../partials/footer') %>

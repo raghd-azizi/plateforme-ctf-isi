@@ -1,0 +1,43 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3"><%= titre %></h1>
+<%- include('../partials/erreurs') %>
+<div class="card"><div class="card-body">
+  <form method="post" action="<%= cible.id ? '/admin/utilisateurs/' + cible.id + '/modifier' : '/admin/utilisateurs' %>">
+    <%- include('../partials/csrf') %>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="prenom">Prénom</label>
+        <input class="form-control" id="prenom" name="prenom" value="<%= cible.prenom || '' %>" required maxlength="80">
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="nom">Nom</label>
+        <input class="form-control" id="nom" name="nom" value="<%= cible.nom || '' %>" required maxlength="80">
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="email">E-mail</label>
+      <input class="form-control" type="email" id="email" name="email" value="<%= cible.email || '' %>" required>
+    </div>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="role">Rôle</label>
+        <select class="form-select" id="role" name="role">
+          <% ROLES.forEach(function (r) { %><option value="<%= r %>" <%= cible.role === r ? 'selected' : '' %>><%= libelle(r) %></option><% }) %>
+        </select>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="statut">Statut du compte</label>
+        <select class="form-select" id="statut" name="statut">
+          <% STATUTS.forEach(function (s) { %><option value="<%= s %>" <%= cible.statut === s ? 'selected' : '' %>><%= libelle(s) %></option><% }) %>
+        </select>
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="motDePasse"><%= cible.id ? 'Nouveau mot de passe (laisser vide pour ne pas changer)' : 'Mot de passe' %></label>
+      <input class="form-control" type="password" id="motDePasse" name="motDePasse" <%= cible.id ? '' : 'required' %> minlength="8" autocomplete="new-password">
+    </div>
+    <button class="btn btn-primary" type="submit">Enregistrer</button>
+    <a class="btn btn-link" href="/admin/utilisateurs">Annuler</a>
+  </form>
+</div></div>
+<%- include('../partials/footer') %>

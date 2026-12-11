@@ -1,0 +1,50 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3">Mon profil</h1>
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card"><div class="card-body">
+      <h2 class="h5">Informations personnelles</h2>
+      <%- include('../partials/erreurs') %>
+      <form method="post" action="/profil">
+        <%- include('../partials/csrf') %>
+        <div class="mb-3">
+          <label class="form-label" for="prenom">Prénom</label>
+          <input class="form-control" id="prenom" name="prenom" value="<%= profil.prenom %>" required maxlength="80">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="nom">Nom</label>
+          <input class="form-control" id="nom" name="nom" value="<%= profil.nom %>" required maxlength="80">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="email">E-mail</label>
+          <input class="form-control" type="email" id="email" name="email" value="<%= profil.email %>" required>
+        </div>
+        <p class="small text-muted">Rôle : <%= libelle(profil.role) %> · Inscrit le <%= formatDate(profil.date_inscription) %></p>
+        <button class="btn btn-primary" type="submit">Enregistrer</button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-md-6">
+    <div class="card"><div class="card-body">
+      <h2 class="h5">Changer de mot de passe</h2>
+      <%- include('../partials/erreurs', { erreurs: typeof erreursMdp !== 'undefined' ? erreursMdp : [] }) %>
+      <form method="post" action="/profil/mot-de-passe">
+        <%- include('../partials/csrf') %>
+        <div class="mb-3">
+          <label class="form-label" for="actuel">Mot de passe actuel</label>
+          <input class="form-control" type="password" id="actuel" name="actuel" required autocomplete="current-password">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="nouveau">Nouveau mot de passe</label>
+          <input class="form-control" type="password" id="nouveau" name="nouveau" required minlength="8" autocomplete="new-password">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="confirmation">Confirmation</label>
+          <input class="form-control" type="password" id="confirmation" name="confirmation" required autocomplete="new-password">
+        </div>
+        <button class="btn btn-primary" type="submit">Modifier le mot de passe</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

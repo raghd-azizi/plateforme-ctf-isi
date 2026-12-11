@@ -1,0 +1,135 @@
+<%- include('../partials/header') %>
+<nav aria-label="fil d'Ariane"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="/organisateur">Organisateur</a></li>
+  <li class="breadcrumb-item"><a href="/organisateur/competitions/<%= competition.id %>"><%= competition.nom %></a></li>
+  <li class="breadcrumb-item active"><%= titre %></li>
+</ol></nav>
+<h1 class="h3 mb-3"><%= titre %></h1>
+<%- include('../partials/erreurs') %>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card"><div class="card-body">
+      <form method="post" enctype="multipart/form-data"
+            action="<%= defi.id ? '/organisateur/defis/' + defi.id + '/modifier' : '/organisateur/competitions/' + competition.id + '/defis' %>">
+        <%- include('../partials/csrf') %>
+        <div class="mb-3">
+          <label class="form-label" for="titre">Titre</label>
+          <input class="form-control" id="titre" name="titre" value="<%= defi.titre || '' %>" required maxlength="150">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="enonce">Énoncé</label>
+          <textarea class="form-control" id="enonce" name="enonce" rows="6" required><%= defi.enonce || '' %></textarea>
+        </div>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="categorie_id">Catégorie</label>
+            <select class="form-select" id="categorie_id" name="categorie_id" required>
+              <% categories.forEach(function (c) { %>
+                <option value="<%= c.id %>" <%= defi.categorie_id === c.id ? 'selected' : '' %>><%= c.libelle %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="difficulte">Difficulté</label>
+            <select class="form-select" id="difficulte" name="difficulte">
+              <% ['FACILE', 'MOYEN', 'DIFFICILE'].forEach(function (d) { %>
+                <option value="<%= d %>" <%= defi.difficulte === d ? 'selected' : '' %>><%= libelle(d) %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="points">Points</label>
+            <input class="form-control" type="number" min="1" id="points" name="points" value="<%= defi.points || 100 %>" required>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="flag"><%= defi.id ? 'Nouveau flag (laisser vide pour conserver le flag actuel)' : 'Flag' %></label>
+          <input class="form-control font-monospace" id="flag" name="flag" placeholder="CTF{...}" <%= defi.id ? '' : 'required' %> autocomplete="off" maxlength="200">
+          <div class="form-text"><i class="bi bi-shield-lock"></i> Le flag est haché (SHA-256 avec sel) : il n'est jamais stocké en clair et ne peut pas être réaffiché.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="lien_ressource">Lien vers une ressource (facultatif)</label>
+          <input class="form-control" type="url" id="lien_ressource" name="lien_ressource" value="<%= defi.lien_ressource || '' %>" placeholder="https://…">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="fichiers">Fichiers joints (5 max, 10 Mo chacun)</label>
+          <input class="form-control" type="file" id="fichiers" name="fichiers" multiple>
+        </div>
+
+        <fieldset class="mb-3">
+          <legend class="form-label fs-6">Publication</legend>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="publication" id="pub_brouillon" value="brouillon" <%= defi.publication === 'brouillon' ? 'checked' : '' %>>
+            <label class="form-check-label" for="pub_brouillon">Brouillon (visible uniquement par les organisateurs)</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="publication" id="pub_maintenant" value="maintenant" <%= defi.publication === 'maintenant' ? 'checked' : '' %>>
+            <label class="form-check-label" for="pub_maintenant">Publier immédiatement</label>
+          </div>
+          <div class="form-check d-flex flex-wrap align-items-center gap-2">
+            <input class="form-check-input" type="radio" name="publication" id="pub_programmee" value="programmee" <%= defi.publication === 'programmee' ? 'checked' : '' %>>
+            <label class="form-check-label" for="pub_programmee">Programmer le</label>
+            <input class="form-control form-control-sm w-auto" type="datetime-local" name="date_publication" aria-label="Date de publication" value="<%= versInputDate(defi.date_publication) %>">
+          </div>
+        </fieldset>
+
+        <button class="btn btn-primary" type="submit">Enregistrer le défi</button>
+        <a class="btn btn-link" href="/organisateur/competitions/<%= competition.id %>">Retour</a>
+      </form>
+    </div></div>
+  </div>
+
+  <div class="col-lg-4">
+    <% if (defi.id) { %>
+      <!-- BF-16 : indices -->
+      <div class="card mb-3">
+        <div class="card-header"><i class="bi bi-lightbulb"></i> Indices</div>
+        <ul class="list-group list-group-flush">
+          <% if (!indices.length) { %><li class="list-group-item small text-muted">Aucun indice.</li><% } %>
+          <% indices.forEach(function (i) { %>
+            <li class="list-group-item d-flex justify-content-between align-items-start gap-2">
+              <div><span class="badge bg-warning text-dark">−<%= i.cout %> pts</span> <span class="small pre-line"><%= i.texte %></span></div>
+              <form method="post" action="/organisateur/indices/<%= i.id %>/supprimer" data-confirm="Supprimer cet indice ?">
+                <%- include('../partials/csrf') %>
+                <button class="btn btn-sm btn-outline-danger" type="submit" title="Supprimer"><i class="bi bi-trash"></i></button>
+              </form>
+            </li>
+          <% }) %>
+        </ul>
+        <div class="card-body border-top">
+          <form method="post" action="/organisateur/defis/<%= defi.id %>/indices">
+            <%- include('../partials/csrf') %>
+            <label class="form-label small" for="texte_indice">Nouvel indice</label>
+            <textarea class="form-control form-control-sm mb-2" id="texte_indice" name="texte" rows="2" required></textarea>
+            <div class="input-group input-group-sm">
+              <span class="input-group-text">Coût</span>
+              <input class="form-control" type="number" name="cout" min="0" max="<%= defi.points %>" value="10" required>
+              <button class="btn btn-outline-primary" type="submit">Ajouter</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <% if (fichiers.length) { %>
+        <div class="card">
+          <div class="card-header"><i class="bi bi-paperclip"></i> Fichiers joints</div>
+          <ul class="list-group list-group-flush">
+            <% fichiers.forEach(function (f) { %>
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <a class="small" href="/fichiers/<%= f.id %>"><%= f.nom_original %></a>
+                <form method="post" action="/organisateur/fichiers/<%= f.id %>/supprimer" data-confirm="Supprimer ce fichier ?">
+                  <%- include('../partials/csrf') %>
+                  <button class="btn btn-sm btn-outline-danger" type="submit" title="Supprimer"><i class="bi bi-trash"></i></button>
+                </form>
+              </li>
+            <% }) %>
+          </ul>
+        </div>
+      <% } %>
+    <% } else { %>
+      <div class="alert alert-info small">Les indices pourront être ajoutés après l'enregistrement du défi.</div>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

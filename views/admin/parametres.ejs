@@ -1,0 +1,27 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3">Paramètres de la plateforme</h1>
+<%- include('../partials/erreurs') %>
+<div class="card"><div class="card-body">
+  <form method="post" action="/admin/parametres">
+    <%- include('../partials/csrf') %>
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <label class="form-label" for="taille_max_equipe">Taille maximale d'une équipe</label>
+        <input class="form-control" type="number" min="1" max="20" id="taille_max_equipe" name="taille_max_equipe" value="<%= parametres.taille_max_equipe %>" required>
+        <div class="form-text">Règle RG-4.</div>
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label" for="max_tentatives">Tentatives maximales par défi</label>
+        <input class="form-control" type="number" min="1" max="1000" id="max_tentatives" name="max_tentatives" value="<%= parametres.max_tentatives %>" required>
+        <div class="form-text">Règle RG-3 (par participant ou par équipe).</div>
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label" for="delai_tentatives_sec">Délai minimal entre deux tentatives (s)</label>
+        <input class="form-control" type="number" min="0" max="3600" id="delai_tentatives_sec" name="delai_tentatives_sec" value="<%= parametres.delai_tentatives_sec %>" required>
+        <div class="form-text">Règle RG-3, anti-force brute.</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" type="submit">Enregistrer</button>
+  </form>
+</div></div>
+<%- include('../partials/footer') %>

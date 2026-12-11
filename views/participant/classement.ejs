@@ -1,0 +1,35 @@
+<%- include('../partials/header') %>
+<nav aria-label="fil d'Ariane"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="/competitions">Compétitions</a></li>
+  <li class="breadcrumb-item"><a href="/competitions/<%= competition.id %>"><%= competition.nom %></a></li>
+  <li class="breadcrumb-item active">Classement</li>
+</ol></nav>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0"><i class="bi bi-trophy text-accent"></i> Classement — <%= competition.nom %></h1>
+  <span class="badge bg-<%= couleur(competition.etat) %>"><%= libelle(competition.etat) %></span>
+</div>
+<% if (competition.etat === 'EN_COURS') { %>
+  <p class="small text-muted" data-actualiser="30">Mis à jour automatiquement toutes les 30 secondes.</p>
+<% } %>
+
+<% if (classement.length) { %>
+  <div class="card mb-4"><div class="card-body">
+    <canvas id="graphiqueClassement" height="110"
+      data-graphique="classement"
+      data-labels="<%= JSON.stringify(classement.slice(0, 10).map(function (l) { return l.nom; })) %>"
+      data-valeurs="<%= JSON.stringify(classement.slice(0, 10).map(function (l) { return Number(l.points); })) %>"></canvas>
+  </div></div>
+<% } %>
+
+<h2 class="h5"><%= competition.mode === 'EQUIPE' ? 'Par équipe' : 'Par participant' %></h2>
+<%- include('_table_classement', { lignes: classement, avecEquipe: false }) %>
+
+<% if (classementParticipants) { %>
+  <h2 class="h5 mt-4">Par participant</h2>
+  <%- include('_table_classement', { lignes: classementParticipants, avecEquipe: true }) %>
+<% } %>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+<script src="/js/graphiques.js"></script>
+<%- include('../partials/footer') %>

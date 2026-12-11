@@ -1,0 +1,96 @@
+<%- include('../partials/header') %>
+<nav aria-label="fil d'Ariane"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="/competitions">Compétitions</a></li>
+  <li class="breadcrumb-item"><a href="/competitions/<%= competition.id %>"><%= competition.nom %></a></li>
+  <li class="breadcrumb-item active"><%= defi.titre %></li>
+</ol></nav>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <h1 class="h4 mb-1"><%= defi.titre %></h1>
+          <span class="fs-4 fw-bold text-accent"><%= defi.points %> pts</span>
+        </div>
+        <p class="mb-3">
+          <span class="badge bg-secondary"><%= defi.categorie %></span>
+          <span class="badge bg-<%= couleur(defi.difficulte) %>"><%= libelle(defi.difficulte) %></span>
+        </p>
+        <div class="enonce pre-line"><%= defi.enonce %></div>
+
+        <% if (defi.lien_ressource) { %>
+          <p class="mt-3 mb-0"><i class="bi bi-link-45deg"></i>
+            <a href="<%= defi.lien_ressource %>" target="_blank" rel="noopener noreferrer">Ressource du défi</a></p>
+        <% } %>
+        <% if (fichiers.length) { %>
+          <h2 class="h6 mt-3">Fichiers</h2>
+          <ul>
+            <% fichiers.forEach(function (f) { %>
+              <li><a href="/fichiers/<%= f.id %>"><i class="bi bi-download"></i> <%= f.nom_original %></a></li>
+            <% }) %>
+          </ul>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- BF-09 : soumission du flag -->
+    <div class="card mt-3">
+      <div class="card-body">
+        <% if (resolu) { %>
+          <div class="alert alert-success mb-0"><i class="bi bi-check-circle-fill"></i> Défi résolu<%= contexte.equipe ? ' par votre équipe' : '' %> !</div>
+        <% } else if (!enCours) { %>
+          <div class="alert alert-secondary mb-0">La compétition n'est pas en cours : les soumissions sont fermées.</div>
+        <% } else if (contexte.inscription.statut !== 'VALIDEE' && contexte.inscription.statut !== 'EN_ATTENTE') { %>
+          <div class="alert alert-danger mb-0">Votre participation est <%= libelle(contexte.inscription.statut).toLowerCase() %> : soumission impossible.</div>
+        <% } else { %>
+          <form method="post" action="/defis/<%= defi.id %>/soumettre" class="row g-2" autocomplete="off">
+            <%- include('../partials/csrf') %>
+            <div class="col-md-9">
+              <label class="visually-hidden" for="flag">Flag</label>
+              <input class="form-control form-control-lg font-monospace" id="flag" name="flag" placeholder="CTF{...}" required maxlength="200" autofocus>
+            </div>
+            <div class="col-md-3 d-grid">
+              <button class="btn btn-accent btn-lg" type="submit">Valider</button>
+            </div>
+          </form>
+          <p class="small text-muted mt-2 mb-0">
+            Tentatives restantes : <strong><%= tentativesRestantes %></strong>
+            · Score si résolu maintenant : <strong><%= scorePossible %> pts</strong>
+          </p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- BF-10 : indices -->
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-lightbulb"></i> Indices</div>
+      <ul class="list-group list-group-flush">
+        <% if (!indices.length) { %><li class="list-group-item small text-muted">Aucun indice pour ce défi.</li><% } %>
+        <% indices.forEach(function (i, n) { %>
+          <li class="list-group-item">
+            <div class="d-flex justify-content-between">
+              <strong>Indice <%= n + 1 %></strong>
+              <span class="badge bg-warning text-dark">−<%= i.cout %> pts</span>
+            </div>
+            <% if (i.utilise) { %>
+              <div class="small mt-1 pre-line"><%= i.texte %></div>
+            <% } else if (!resolu && enCours) { %>
+              <form method="post" action="/defis/<%= defi.id %>/indices/<%= i.id %>" class="mt-2"
+                    data-confirm="Débloquer cet indice coûtera <%= i.cout %> points sur ce défi. Confirmer ?">
+                <%- include('../partials/csrf') %>
+                <button class="btn btn-sm btn-outline-warning" type="submit">Débloquer</button>
+              </form>
+            <% } %>
+          </li>
+        <% }) %>
+      </ul>
+      <% if (coutUtilise > 0) { %>
+        <div class="card-footer small">Coût total des indices utilisés : <%= coutUtilise %> pts</div>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

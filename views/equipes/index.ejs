@@ -1,0 +1,70 @@
+<%- include('../partials/header') %>
+<h1 class="h3 mb-3">Mes équipes</h1>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <% if (!equipes.length) { %>
+      <p class="text-muted">Vous ne faites partie d'aucune équipe.</p>
+    <% } %>
+    <% equipes.forEach(function (e) { %>
+      <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span><strong><%= e.nom %></strong> — <a href="/competitions/<%= e.competition_id %>"><%= e.competition %></a></span>
+          <span class="small"><%= e.membres.length %> / <%= parametres.taille_max_equipe %> membres</span>
+        </div>
+        <div class="card-body">
+          <p class="mb-2">Code d'invitation : <code class="fs-5"><%= e.code_invitation %></code>
+            <span class="small text-muted">(à transmettre à vos coéquipiers)</span></p>
+          <ul class="mb-3">
+            <% e.membres.forEach(function (m) { %>
+              <li><%= m.prenom %> <%= m.nom %><%= m.id === e.capitaine_id ? ' — capitaine' : '' %></li>
+            <% }) %>
+          </ul>
+          <form method="post" action="/equipes/<%= e.id %>/quitter"
+                data-confirm="<%= e.membres.length === 1 ? 'Vous êtes le dernier membre : l\'équipe sera supprimée. Continuer ?' : 'Quitter cette équipe ?' %>">
+            <%- include('../partials/csrf') %>
+            <button class="btn btn-sm btn-outline-danger" type="submit">Quitter l'équipe</button>
+          </form>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h5">Rejoindre une équipe</h2>
+      <form method="post" action="/equipes/rejoindre" class="d-flex gap-2">
+        <%- include('../partials/csrf') %>
+        <label class="visually-hidden" for="code">Code d'invitation</label>
+        <input class="form-control text-uppercase font-monospace" id="code" name="code" placeholder="Code d'invitation" required maxlength="8">
+        <button class="btn btn-primary" type="submit">Rejoindre</button>
+      </form>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <h2 class="h5">Créer une équipe</h2>
+      <% if (!competitionsEquipe.length) { %>
+        <p class="text-muted small mb-0">Aucune compétition par équipes ouverte actuellement.</p>
+      <% } else { %>
+        <form method="post" action="/equipes">
+          <%- include('../partials/csrf') %>
+          <div class="mb-2">
+            <label class="form-label" for="competition_id">Compétition</label>
+            <select class="form-select" id="competition_id" name="competition_id" required>
+              <% competitionsEquipe.forEach(function (c) { %>
+                <option value="<%= c.id %>" <%= competitionChoisie === c.id ? 'selected' : '' %>><%= c.nom %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="nom">Nom de l'équipe</label>
+            <input class="form-control" id="nom" name="nom" required minlength="2" maxlength="80">
+          </div>
+          <button class="btn btn-accent" type="submit">Créer l'équipe</button>
+          <p class="small text-muted mt-2 mb-0">Taille maximale : <%= parametres.taille_max_equipe %> membres. Un participant ne peut appartenir qu'à une équipe par compétition.</p>
+        </form>
+      <% } %>
+    </div></div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

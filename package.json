@@ -1,0 +1,30 @@
+{
+  "name": "plateforme-ctf-universitaire",
+  "version": "1.0.0",
+  "description": "Plateforme web de compétitions CTF universitaires (mini-projet Outils de travail collaboratif - ISI)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "init-db": "node database/init.js",
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "keywords": ["ctf", "cybersecurite", "express", "mysql", "mvc"],
+  "authors": ["Raghd AZIZI", "Asma MRABET"],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.21.1",
+    "express-rate-limit": "^7.4.1",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0",
+    "multer": "^2.0.0",
+    "mysql2": "^3.11.4",
+    "nodemailer": "^6.9.16"
+  }
+}
